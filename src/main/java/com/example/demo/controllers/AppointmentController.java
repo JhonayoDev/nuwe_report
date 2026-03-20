@@ -67,10 +67,10 @@ public class AppointmentController {
             || (exist.getPatient().getId() == appointment.getPatient().getId() && timesOverlap(exist, appointment)));
 
     if (hasConflict) {
-      return new ResponseEntity<>(HttpStatus.CONFLICT);
+      return new ResponseEntity<>(HttpStatus.NOT_ACCEPTABLE);
     }
     appointmentRepository.save(appointment);
-    return new ResponseEntity<>(HttpStatus.CREATED);
+    return new ResponseEntity<>(HttpStatus.OK);
   }
 
   @DeleteMapping("/appointments/{id}")
