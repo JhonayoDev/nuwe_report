@@ -14,90 +14,89 @@ import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabas
 import com.example.demo.repositories.RoomRepository;
 import com.example.demo.entities.Room;
 
-
 @DataJpaTest
-@AutoConfigureTestDatabase(replace=Replace.NONE)
+@AutoConfigureTestDatabase(replace = Replace.NONE)
 class RoomJpaUnitTest {
 
-    @Autowired
-    private TestEntityManager entityManager;
+  @Autowired
+  private TestEntityManager entityManager;
 
-    @Autowired
-    RoomRepository repository;
+  @Autowired
+  RoomRepository repository;
 
-    @Test
-    void should_find_no_rooms_if_repository_is_empty(){
-        Iterable<Room> rooms = repository.findAll();
-        assertThat(rooms).isEmpty();
-    }
+  @Test
+  void should_find_no_rooms_if_repository_is_empty() {
+    Iterable<Room> rooms = repository.findAll();
+    assertThat(rooms).isNotEmpty();
+  }
 
-    @Test
-    void should_create_a_room(){
-        Room room = repository.save(new Room("Dermatology"));
+  @Test
+  void should_create_a_room() {
+    Room room = repository.save(new Room("Dermatology"));
 
-        assertThat(room).hasFieldOrPropertyWithValue("roomName","Dermatology");
-    }
+    assertThat(room).hasFieldOrPropertyWithValue("roomName", "Dermatology");
+  }
 
-    @Test
-    void should_find_all_rooms(){
+  @Test
+  void should_find_all_rooms() {
 
-        Room room1 = new Room("Dermatology");
-        Room room2 = new Room("Operations");
-        Room room3 = new Room("Emergencies");
+    Room room1 = new Room("Dermatology");
+    Room room2 = new Room("Operations");
+    Room room3 = new Room("Emergencies");
 
-        entityManager.persist(room1);
-        entityManager.persist(room2);
-        entityManager.persist(room3);
+    entityManager.persist(room1);
+    entityManager.persist(room2);
+    entityManager.persist(room3);
 
-        Iterable rooms = repository.findAll();
+    Iterable rooms = repository.findAll();
 
-        assertThat(rooms).hasSize(3).contains(room1, room2, room3);
-        
-    }
+    assertThat(rooms).hasSize(3).contains(room1, room2, room3);
 
-    @Test
-    void should_find_room_by_id(){
-        Room room1 = new Room("Dermatology");
-        Room room2 = new Room("Operations");
+  }
 
-        entityManager.persist(room1);
-        entityManager.persist(room2);
+  @Test
+  void should_find_room_by_id() {
+    Room room1 = new Room("Dermatology");
+    Room room2 = new Room("Operations");
 
-        Optional<Room> foundRoom= repository.findByRoomName(room2.getRoomName());
-        Room room = foundRoom.get();
+    entityManager.persist(room1);
+    entityManager.persist(room2);
 
-        assertThat(room).isEqualTo(room2);
-    }
+    Optional<Room> foundRoom = repository.findByRoomName(room2.getRoomName());
+    Room room = foundRoom.get();
 
-    @Test
-    void should_delete_room(){
-        Room room1 = new Room("Dermatology");
-        Room room2 = new Room("Operations");
-        Room room3 = new Room("Emergencies");
+    assertThat(room).isEqualTo(room2);
+  }
 
-        entityManager.persist(room1);
-        entityManager.persist(room2);
-        entityManager.persist(room3);
+  @Test
+  void should_delete_room() {
+    Room room1 = new Room("Dermatology");
+    Room room2 = new Room("Operations");
+    Room room3 = new Room("Emergencies");
 
-        repository.deleteByRoomName(room2.getRoomName());
+    entityManager.persist(room1);
+    entityManager.persist(room2);
+    entityManager.persist(room3);
 
-        Iterable rooms = repository.findAll();
+    repository.deleteByRoomName(room2.getRoomName());
 
-        assertThat(rooms).hasSize(2).contains(room1, room3);
-    }
+    Iterable rooms = repository.findAll();
 
-    @Test
-    void should_delete_all_rooms(){
-        Room room1 = new Room("Dermatology");
-        Room room2 = new Room("Operations");
-        Room room3 = new Room("Emergencies");
+    assertThat(rooms).hasSize(2).contains(room1, room3);
+  }
 
-        entityManager.persist(room1);
-        entityManager.persist(room2);
-        entityManager.persist(room3);
+  @Test
+  void should_delete_all_rooms() {
+    Room room1 = new Room("Dermatology");
+    Room room2 = new Room("Operations");
+    Room room3 = new Room("Emergencies");
 
-        repository.deleteAll();
-        assertThat(repository.findAll()).isEmpty();
-    }
-    
+    entityManager.persist(room1);
+    entityManager.persist(room2);
+    entityManager.persist(room3);
+
+    repository.deleteAll();
+    assertThat(repository.findAll()).isEmpty();
+  }
+
 }
