@@ -61,7 +61,7 @@ class EntityUnitTest {
     void shouldCreateDoctorWithEmptyConstructor() {
       d1 = new Doctor();
 
-      assertTrue(d1 == null);
+      assertTrue(d1 != null);
     }
 
     @Test
@@ -110,7 +110,7 @@ class EntityUnitTest {
 
   // Tests Patient
   @Nested
-  class PatientTests {
+  class PatientTestsci {
     @Test
     void shouldCreatePatientWithConstructor() {
       p1 = new Patient("Juan", "Carlos", 34, "j.carlos@hospital.accwe");
@@ -173,17 +173,116 @@ class EntityUnitTest {
   }
 
   // Tests Room
-  @Test
-  void shouldCreateRoomEmptyConstructor() {
-    r1 = new Room();
-    assertThat(r1).isNotNull();
+
+  @Nested
+  public class RoomTest {
+
+    @Test
+    void shouldCreateRoomEmptyConstructor() {
+      r1 = new Room();
+      assertThat(r1).isNotNull();
+    }
+
+    @Test
+    void shouldCreateRoomWithConstructor() {
+      r1 = new Room("Dermatology");
+
+      assertThat(r1.getRoomName()).isEqualTo("Dermatology");
+    }
+
+    @Test
+    void shouldPersisRoom() {
+      long countBefore = (long) entityManager.getEntityManager()
+          .createQuery("SELECT COUNT(r) FROM Room r")
+          .getSingleResult();
+
+      r1 = new Room("Dermatology");
+
+      Room saved = entityManager.persistAndFlush(r1);
+      long countAfter = (long) entityManager.getEntityManager()
+          .createQuery("SELECT COUNT(r) FROM Room r")
+          .getSingleResult();
+
+      assertThat(countAfter).isEqualTo(countBefore + 1);
+      assertThat(saved.getRoomName()).isEqualTo("Dermatology");
+    }
+
   }
 
-  @Test
-  void shouldCreateRoomWithConstructor() {
-    r1 = new Room("Dermatology");
+  @Nested
+  class AppointmentTest {
+    // public Appointment( Patient patient, Doctor doctor, Room room, LocalDateTime
+    // startsAt, LocalDateTime finishesAt){
+    // this.patient = patient;
+    // this.doctor = doctor;
+    // this.room = room;
+    // this.startsAt = startsAt;
+    // this.finishesAt = finishesAt;
+    // }
+    @Test
+    void shouldCreateAppointmentWithConstructor() {
+      Patient patient = new Patient("Jose Luis", "Olaya", 37, "j.olaya@email.com");
+      Doctor doctor = new Doctor("Perla", "Amalia", 24, "p.amalia@hospital.accwe");
+      Room room = new Room("Dermatology");
 
-    assertThat(r1.getRoomName()).isEqualTo("Dermatology");
+      LocalDateTime startsAt = LocalDateTime.now();
+      LocalDateTime finishesAt = LocalDateTime.now().plusHours(1);
+
+      assertThat(d1.getFirstName()).isEqualTo("Juan");
+      assertThat(d1.getLastName()).isEqualTo("Carlos");
+      assertThat(d1.getAge()).isEqualByComparingTo(34);
+      assertThat(d1.getEmail()).isEqualTo("j.carlos@hospital.accwe");
+    }
+
+    @Test
+    void shouldCreateDoctorWithEmptyConstructor() {
+      d1 = new Doctor();
+
+      assertTrue(d1 != null);
+    }
+
+    @Test
+    void shouldSetDoctorFields() {
+      d1 = new Doctor();
+      d1.setFirstName("Juan");
+      d1.setLastName("Carlos");
+      d1.setAge(34);
+      d1.setEmail("j.carlos@hospital.accwe");
+
+      assertThat(d1.getFirstName()).isEqualTo("Juan");
+      assertThat(d1.getLastName()).isEqualTo("Carlos");
+      assertThat(d1.getAge()).isEqualByComparingTo(34);
+      assertThat(d1.getEmail()).isEqualTo("j.carlos@hospital.accwe");
+    }
+
+    @Test
+    void shouldPersisDoctor() {
+      long countBefore = (long) entityManager.getEntityManager()
+          .createQuery("SELECT COUNT(d) FROM Doctor d")
+          .getSingleResult();
+
+      d1 = new Doctor("Juan carlos", "ramirez", 34, "j.carlos@hospital.accwe");
+
+      Doctor saved = entityManager.persistAndFlush(d1);
+      long countAfter = (long) entityManager.getEntityManager()
+          .createQuery("SELECT COUNT(d) FROM Doctor d")
+          .getSingleResult();
+
+      assertThat(saved.getId()).isGreaterThan(0);
+      assertThat(countAfter).isEqualTo(countBefore + 1);
+      assertThat(saved.getFirstName()).isEqualTo("Juan carlos");
+      assertThat(saved.getLastName()).isEqualTo("ramirez");
+      assertThat(saved.getAge()).isEqualByComparingTo(34);
+      assertThat(saved.getEmail()).isEqualTo("j.carlos@hospital.accwe");
+    }
+
+    @Test
+    void ShouldSetAndGetDoctorId() {
+      d1 = new Doctor();
+      d1.setId(6L);
+
+      assertThat(d1.getId()).isEqualTo(6);
+    }
   }
 
 }
