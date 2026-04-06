@@ -53,18 +53,13 @@ public class AppointmentController {
   public ResponseEntity<List<Appointment>> createAppointment(@RequestBody Appointment appointment) {
     /**
      * TODO
-     * Implement this function, which acts as the POST /api/appointment endpoint.
-     * Make sure to check out the whole project. Specially the Appointment.java
-     * class
      */
-    if (!appointment.getFinishesAt().isBefore(appointment.getStartsAt())) {
+    if (!appointment.getStartsAt().isBefore(appointment.getFinishesAt())) {
       return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
     }
     List<Appointment> allAppointmemts = appointmentRepository.findAll();
     boolean hasConflict = allAppointmemts.stream()
-        .anyMatch(exist -> exist.overlaps(appointment)
-            || (exist.getDoctor().getId() == appointment.getDoctor().getId() && timesOverlap(exist, appointment))
-            || (exist.getPatient().getId() == appointment.getPatient().getId() && timesOverlap(exist, appointment)));
+        .anyMatch(exist -> exist.overlaps(appointment));
 
     if (hasConflict) {
       return new ResponseEntity<>(HttpStatus.NOT_ACCEPTABLE);
@@ -93,12 +88,4 @@ public class AppointmentController {
     appointmentRepository.deleteAll();
     return new ResponseEntity<>(HttpStatus.OK);
   }
-
-  private boolean timesOverlap(Appointment a, Appointment b) {
-    return a.getStartsAt().equals(b.getStartsAt())
-        || a.getFinishesAt().equals(b.getFinishesAt())
-        || (b.getFinishesAt().isAfter(a.getStartsAt()) && b.getFinishesAt().isBefore(a.getFinishesAt()))
-        || (b.getStartsAt().isAfter(a.getStartsAt()) && b.getStartsAt().isBefore(a.getFinishesAt()));
-  }
-
 }

@@ -1,0 +1,22 @@
+{
+  "name": "nuwe-report-devpod",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "remoteUser": "user",
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "21",
+      "installMaven": "true",
+      "additionalVersions": "8"
+    },
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "22"
+    }
+  },
+  "remoteEnv": {
+    "SDKMAN_DIR": "/usr/local/sdkman",
+    "SDKMAN_CANDIDATES_DIR": "/usr/local/sdkman/candidates"
+  },
+  "postCreateCommand": "bash -c 'sudo chown -R 1000:1000 /home/user/.npm && source /usr/local/sdkman/bin/sdkman-init.sh && java -version && mvn -version'"
+}

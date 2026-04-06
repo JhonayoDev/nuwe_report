@@ -108,9 +108,8 @@ class EntityUnitTest {
     }
   }
 
-  // Tests Patient
   @Nested
-  class PatientTestsci {
+  class PatientTests {
     @Test
     void shouldCreatePatientWithConstructor() {
       p1 = new Patient("Juan", "Carlos", 34, "j.carlos@hospital.accwe");
@@ -172,8 +171,6 @@ class EntityUnitTest {
     }
   }
 
-  // Tests Room
-
   @Nested
   public class RoomTest {
 
@@ -211,14 +208,7 @@ class EntityUnitTest {
 
   @Nested
   class AppointmentTest {
-    // public Appointment( Patient patient, Doctor doctor, Room room, LocalDateTime
-    // startsAt, LocalDateTime finishesAt){
-    // this.patient = patient;
-    // this.doctor = doctor;
-    // this.room = room;
-    // this.startsAt = startsAt;
-    // this.finishesAt = finishesAt;
-    // }
+
     @Test
     void shouldCreateAppointmentWithConstructor() {
       Patient patient = new Patient("Jose Luis", "Olaya", 37, "j.olaya@email.com");
@@ -228,61 +218,107 @@ class EntityUnitTest {
       LocalDateTime startsAt = LocalDateTime.now();
       LocalDateTime finishesAt = LocalDateTime.now().plusHours(1);
 
-      assertThat(d1.getFirstName()).isEqualTo("Juan");
-      assertThat(d1.getLastName()).isEqualTo("Carlos");
-      assertThat(d1.getAge()).isEqualByComparingTo(34);
-      assertThat(d1.getEmail()).isEqualTo("j.carlos@hospital.accwe");
+      a1 = new Appointment(patient, doctor, room, startsAt, finishesAt);
+
+      assertThat(a1.getPatient()).isEqualTo(patient);
+      assertThat(a1.getDoctor()).isEqualTo(doctor);
+      assertThat(a1.getRoom()).isEqualTo(room);
+      assertThat(a1.getStartsAt()).isEqualTo(startsAt);
+      assertThat(a1.getFinishesAt()).isEqualTo(finishesAt);
+
     }
 
     @Test
-    void shouldCreateDoctorWithEmptyConstructor() {
-      d1 = new Doctor();
+    void shoulAppointmentsOverlapWhenSameStartTime() {
 
-      assertTrue(d1 != null);
+      Patient patient1 = new Patient("Jose Luis", "Olaya", 37, "j.olaya@email.com");
+      Patient patient2 = new Patient("Mariela", "Eric", 42, "m.eric@email.com");
+
+      Doctor doctor1 = new Doctor("Carina", "Zaray", 49, "c.zaray@hospital.accwe");
+      Doctor doctor2 = new Doctor("Reyna", "Cayetana", 28, "r.cayetana@hospital.accwe");
+
+      Room room1 = new Room("Dermatology");
+
+      LocalDateTime startsAt = LocalDateTime.now();
+      LocalDateTime finishesAt = LocalDateTime.now().plusHours(1);
+      LocalDateTime startsAt2 = LocalDateTime.now();
+      LocalDateTime finishesAt2 = LocalDateTime.now().plusHours(2);
+
+      a1 = new Appointment(patient1, doctor1, room1, startsAt, finishesAt);
+      a2 = new Appointment(patient2, doctor2, room1, startsAt2, finishesAt2);
+
+      assertThat(a1.overlaps(a2)).isTrue();
+
     }
 
     @Test
-    void shouldSetDoctorFields() {
-      d1 = new Doctor();
-      d1.setFirstName("Juan");
-      d1.setLastName("Carlos");
-      d1.setAge(34);
-      d1.setEmail("j.carlos@hospital.accwe");
+    void shoulAppointmentsOverlapWhenSameFinishTime() {
 
-      assertThat(d1.getFirstName()).isEqualTo("Juan");
-      assertThat(d1.getLastName()).isEqualTo("Carlos");
-      assertThat(d1.getAge()).isEqualByComparingTo(34);
-      assertThat(d1.getEmail()).isEqualTo("j.carlos@hospital.accwe");
+      Patient patient1 = new Patient("Jose Luis", "Olaya", 37, "j.olaya@email.com");
+      Patient patient2 = new Patient("Mariela", "Eric", 42, "m.eric@email.com");
+
+      Doctor doctor1 = new Doctor("Carina", "Zaray", 49, "c.zaray@hospital.accwe");
+      Doctor doctor2 = new Doctor("Reyna", "Cayetana", 28, "r.cayetana@hospital.accwe");
+
+      Room room1 = new Room("Dermatology");
+
+      LocalDateTime startsAt = LocalDateTime.now();
+      LocalDateTime startsAt2 = LocalDateTime.now().plusMinutes(20);
+      LocalDateTime finishesAt = LocalDateTime.now().plusHours(1);
+
+      a1 = new Appointment(patient1, doctor1, room1, startsAt, finishesAt);
+      a2 = new Appointment(patient2, doctor2, room1, startsAt2, finishesAt);
+
+      assertThat(a1.overlaps(a2)).isTrue();
+
     }
 
     @Test
-    void shouldPersisDoctor() {
-      long countBefore = (long) entityManager.getEntityManager()
-          .createQuery("SELECT COUNT(d) FROM Doctor d")
-          .getSingleResult();
+    void shoulAppointmentsOverlapWhenBFinishInsideA() {
 
-      d1 = new Doctor("Juan carlos", "ramirez", 34, "j.carlos@hospital.accwe");
+      Patient patient1 = new Patient("Jose Luis", "Olaya", 37, "j.olaya@email.com");
+      Patient patient2 = new Patient("Mariela", "Eric", 42, "m.eric@email.com");
 
-      Doctor saved = entityManager.persistAndFlush(d1);
-      long countAfter = (long) entityManager.getEntityManager()
-          .createQuery("SELECT COUNT(d) FROM Doctor d")
-          .getSingleResult();
+      Doctor doctor1 = new Doctor("Carina", "Zaray", 49, "c.zaray@hospital.accwe");
+      Doctor doctor2 = new Doctor("Reyna", "Cayetana", 28, "r.cayetana@hospital.accwe");
 
-      assertThat(saved.getId()).isGreaterThan(0);
-      assertThat(countAfter).isEqualTo(countBefore + 1);
-      assertThat(saved.getFirstName()).isEqualTo("Juan carlos");
-      assertThat(saved.getLastName()).isEqualTo("ramirez");
-      assertThat(saved.getAge()).isEqualByComparingTo(34);
-      assertThat(saved.getEmail()).isEqualTo("j.carlos@hospital.accwe");
+      Room room1 = new Room("Dermatology");
+
+      LocalDateTime startsAtA = LocalDateTime.now();
+      LocalDateTime startsAtB = LocalDateTime.now().plusMinutes(10);
+      LocalDateTime finishesAtA = LocalDateTime.now().plusHours(1).plusMinutes(20);
+      LocalDateTime finishesAtB = LocalDateTime.now().plusHours(1);
+
+      a1 = new Appointment(patient1, doctor1, room1, startsAtA, finishesAtA);
+      a2 = new Appointment(patient2, doctor2, room1, startsAtB, finishesAtB);
+
+      assertThat(a1.overlaps(a2)).isTrue();
+
     }
 
     @Test
-    void ShouldSetAndGetDoctorId() {
-      d1 = new Doctor();
-      d1.setId(6L);
+    void shoulAppointmentsOverlapWhenAFinishInsideB() {
 
-      assertThat(d1.getId()).isEqualTo(6);
+      Patient patient1 = new Patient("Jose Luis", "Olaya", 37, "j.olaya@email.com");
+      Patient patient2 = new Patient("Mariela", "Eric", 42, "m.eric@email.com");
+
+      Doctor doctor1 = new Doctor("Carina", "Zaray", 49, "c.zaray@hospital.accwe");
+      Doctor doctor2 = new Doctor("Reyna", "Cayetana", 28, "r.cayetana@hospital.accwe");
+
+      Room room1 = new Room("Dermatology");
+
+      LocalDateTime startsAtA = LocalDateTime.now();
+      LocalDateTime startsAtB = LocalDateTime.now().plusMinutes(10);
+      LocalDateTime finishesAtA = LocalDateTime.now().plusHours(1).plusMinutes(1);
+      LocalDateTime finishesAtB = LocalDateTime.now().plusHours(1);
+
+      a1 = new Appointment(patient1, doctor1, room1, startsAtA, finishesAtA);
+      a2 = new Appointment(patient2, doctor2, room1, startsAtB, finishesAtB);
+
+      assertThat(a1.overlaps(a2)).isTrue();
+
     }
+
   }
 
 }

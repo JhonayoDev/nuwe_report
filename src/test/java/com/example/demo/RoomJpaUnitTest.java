@@ -27,7 +27,7 @@ class RoomJpaUnitTest {
   @Test
   void should_find_no_rooms_if_repository_is_empty() {
     Iterable<Room> rooms = repository.findAll();
-    assertThat(rooms).isNotEmpty();
+    assertThat(rooms).isEmpty();
   }
 
   @Test
